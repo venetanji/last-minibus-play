@@ -1,4 +1,4 @@
-import init, { Game } from './minibus.js';
+import init, { Game } from './minibus.js?v=69aa8905f5ba3f87';
 
 const el = (id) => document.getElementById(id);
 const scene = el('scene'),
@@ -198,6 +198,8 @@ async function main() {
       KeyD: 8,
       ArrowRight: 8,
       Space: 16,
+      ShiftLeft: 32,
+      ShiftRight: 32,
     };
   let state = game.frame(0, 0),
     last = 0,
@@ -264,7 +266,7 @@ async function main() {
         hud = now;
         el('number').textContent = Math.round(Math.abs(s) * 3.6);
         el('km').textContent = (d / 1000).toFixed(2) + ' km';
-        el('mode').textContent = tour ? 'Auto' : s < 0 ? 'Reverse' : 'Free';
+        el('mode').textContent = tour ? 'Auto' : s < 0 ? 'Reverse' : state[7] ? 'Off road' : 'Free';
         el('tour').classList.toggle('active', !!tour);
         const dist = ([, u, v]) => Math.hypot(x - u, y - v);
         const near = districts.reduce((a, b) => (dist(a) < dist(b) ? a : b));
