@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Last Minibus · Hong Kong</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #132331;
+      --paper: #fff8e9;
+      --accent: #ffbb54;
+      --glass: #142331ed;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--paper);
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    #scene,
+    #atlas,
+    #loading {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #loading {
+      display: grid;
+      place-content: center;
+      gap: 14px;
+      text-align: center;
+      background: var(--ink);
+      z-index: 4;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    header,
+    aside,
+    footer,
+    nav,
+    #speed,
+    #trip,
+    #legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    aside,
+    footer,
+    #readout,
+    #legend,
+    #credit {
+      position: fixed;
+    }
+    header {
+      top: 22px;
+      left: 25px;
+      color: var(--ink);
+      background: var(--paper);
+      padding: 6px 16px 6px 6px;
+      border-radius: 6px;
+    }
+    #badge {
+      background: #cf3631;
+      font: bold 18px/36px system-ui;
+      width: 44px;
+      text-align: center;
+      border-radius: 4px;
+      color: white;
+    }
+    strong {
+      font-size: 15px;
+      letter-spacing: 0.015em;
+    }
+    small,
+    button,
+    #trip,
+    #credit {
+      font:
+        600 11px/1.35 ui-monospace,
+        monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    small {
+      display: block;
+    }
+    nav {
+      position: fixed;
+      right: 25px;
+      top: 25px;
+      gap: 6px;
+    }
+    button,
+    aside,
+    #readout,
+    #legend {
+      background: var(--glass);
+      border-radius: 6px;
+    }
+    button {
+      padding: 12px 15px;
+      border: 1px solid #ffffff2b;
+      color: var(--paper);
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      color: var(--ink);
+      background: var(--accent);
+    }
+    #atlas {
+      cursor: crosshair;
+      background: var(--ink);
+    }
+    aside {
+      left: 25px;
+      bottom: 44px;
+      padding: 5px;
+      cursor: pointer;
+    }
+    #mini {
+      width: 184px;
+      height: 138px;
+    }
+    #readout {
+      right: 25px;
+      bottom: 44px;
+      width: 184px;
+      padding: 12px 16px 14px;
+    }
+    #speed {
+      justify-content: space-between;
+      gap: 6px;
+      align-items: baseline;
+      color: var(--accent);
+    }
+    #number {
+      font: bold 52px/1 system-ui;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.06em;
+      color: var(--paper);
+    }
+    #trip {
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px solid #ffffff42;
+      margin-top: 9px;
+    }
+    #mode {
+      color: var(--accent);
+    }
+    footer,
+    #legend {
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      white-space: nowrap;
+      font-size: 12px;
+      background: var(--glass);
+      border-radius: 5px;
+    }
+    kbd {
+      font: bold 12px monospace;
+      color: var(--accent);
+    }
+    #credit {
+      bottom: 0;
+      width: 100%;
+      background: #112331bc;
+      padding: 5px 15px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.01em;
+      text-transform: none;
+    }
+    a {
+      color: inherit;
+    }
+    body.open aside,
+    body.open #readout,
+    body.open footer {
+      display: none;
+    }
+    @media (max-width: 980px) {
+      footer {
+        display: none;
+      }
+      header,
+      nav {
+        top: 8px;
+      }
+      header {
+        left: 8px;
+      }
+      nav {
+        right: 8px;
+      }
+      button {
+        padding: 10px 7px;
+      }
+    }
+    @media (max-width: 590px) {
+      header {
+        display: none;
+      }
+      #mini {
+        width: 122px;
+        height: 92px;
+      }
+      #readout {
+        right: 8px;
+        width: 165px;
+      }
+      aside {
+        left: 8px;
+      }
+      #legend {
+        font-size: 10px;
+        white-space: normal;
+        width: 90%;
+      }
+    }
+  </style>
+  <canvas id="scene"></canvas>
+  <canvas id="atlas" hidden></canvas>
+  <header>
+    <span id="badge">香港</span>
+    <div><strong>The Last Minibus</strong><small id="area">Hong Kong</small></div>
+  </header>
+  <nav>
+    <button id="tour">F &nbsp; 41 km run</button>
+    <button id="camera">C &nbsp; View</button>
+    <button id="map">M &nbsp; Map</button>
+  </nav>
+  <aside><canvas id="mini" width="368" height="276" aria-label="Nearby roads"></canvas></aside>
+  <div id="readout">
+    <div id="speed"><span id="number">0</span><small>km/h</small></div>
+    <div id="trip"><span id="mode">Free</span><span id="km">0.00 km</span></div>
+  </div>
+  <footer>
+    <span><kbd>WASD</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>R</kbd> Realign</span
+    ><span><kbd>M</kbd> Jump</span>
+  </footer>
+  <div id="legend" hidden>
+    Click a road to drive &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; <kbd>M</kbd> Resume
+  </div>
+  <div id="credit">
+    ©
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+      >OpenStreetMap contributors</a
+    >
+    · <a href="credits.txt" target="_blank" rel="noopener">Data &amp; licences</a> · Lands Department
+    &amp; CEDD © Government of the Hong Kong SAR and relevant rights holders via
+    <a href="https://portal.csdi.gov.hk/csdi-webpage/doc/TNC" target="_blank" rel="noopener">CSDI</a> ·
+    <span id="backend"></span>
+  </div>
+  <div id="loading">
+    <strong>香港 &nbsp; The Last Minibus</strong
+    ><small id="status">Loading Hong Kong roads and terrain…</small>
+  </div>
+  <script type="module" src="main.js"></script>
+</html>
